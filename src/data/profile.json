@@ -30,7 +30,7 @@
     { "year": "2000", "title": "Ph.D. in Theology and Philosophy, Comparative Religion", "where": "National University of Malaysia" },
     { "year": "2012", "title": "Coursework in International Relations", "where": "Norwegian University of Life Sciences, Ås" },
     { "year": "2020", "title": "Certificate in Conflict Resolution", "where": "Norwegian Centre for Arbitration and Legal Services" },
-    { "year": "Today", "title": "Full Professor of Comparative Religion", "where": "Imam and khaṭīb, Markaz al-Tawfīq al-Islāmī, Oslo" }
+    { "year": "2023", "title": "Became Professor of Comparative Religion", "where": "", "milestone": true }
   ],
   "roles": [
     { "title": "Imam and Khaṭīb", "org": "Tawfiiq Islamic Centre, Oslo" },
