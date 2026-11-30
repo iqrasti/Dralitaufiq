@@ -13,7 +13,7 @@ import portrait from '../assets/about/portrait-editorial.jpg';
 import calligraphy from '../assets/hero/calligraphy-name.png';
 import profile from '../data/profile.json';
 
-const formation = profile.timeline.filter((t) => t.year !== 'Today');
+const formation = profile.timeline;
 const [lead, ...body] = profile.aboutLead;
 ---
 
@@ -50,11 +50,11 @@ const [lead, ...body] = profile.aboutLead;
             <dl class="about__rows">
               {
                 formation.map((t) => (
-                  <div class="about__row">
+                  <div class:list={['about__row', { 'about__row--milestone': t.milestone }]}>
                     <dt>{t.year}</dt>
                     <dd>
                       <span>{t.title}</span>
-                      <span class="about__where">{t.where}</span>
+                      {t.where && <span class="about__where">{t.where}</span>}
                     </dd>
                   </div>
                 ))
@@ -203,6 +203,17 @@ const [lead, ...body] = profile.aboutLead;
   .about__row--role dd {
     font-size: clamp(1.1rem, 1.3vw, 1.3rem);
     color: var(--ink-2);
+  }
+
+  /* The professorship: the one row that is an arrival, not a course of study. */
+  .about__row--milestone dt {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .about__row--milestone dd {
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
 
   .about__where {
