@@ -1,0 +1,27 @@
+---
+/* ʿIlm: the classical texts he has taught, science by science, and where to listen to each
+   (components/Ilm.astro, data in lib/ilm.ts). It opens and closes at night, as the lectures do. */
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Ilm from '../components/Ilm.astro';
+---
+
+<Base
+  theme="#0c0b09"
+  title="ʿIlm · Prof. Dr. Ali Mohamed Salah"
+  description="Seek knowledge with Prof. Dr. Ali Mohamed Salah: the classical texts he has taught, science by science (tafsīr, ʿaqīdah, ḥadīth, uṣūl al-fiqh, legal maxims and more), with each recording on Telegram and YouTube."
+>
+  <script is:inline>
+    /* At night like the lectures: decided before the bar paints, so it reads light from the start. */
+    document.documentElement.classList.add('ilm-night');
+  </script>
+  <Nav page="inner" current="ilm" />
+  <main>
+    <Ilm />
+  </main>
+  <Footer page="inner" />
+  <script>
+    import '../scripts/smooth';
+  </script>
+</Base>

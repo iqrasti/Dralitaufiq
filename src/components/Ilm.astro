@@ -1,0 +1,827 @@
+---
+/**
+ * The ʿilm page: the classical texts he has taught, science by science (data in lib/ilm.ts).
+ *
+ * A black band opens it, as on the lectures and books pages: the title, how the page is read, and the
+ * sciences as a table of contents, each under a gold eight-pointed star with its number. Then on white
+ * paper one section per science: its name in English and in gilded Arabic, a line on what it is, and
+ * its texts, each with the ways to it (Telegram, YouTube, or the lectures page where every lesson is
+ * listed). A black band closes it with the channels the recordings are on.
+ */
+import { SCIENCES, QA, TG, YT, textCount, wayLabel, type Kind, type Text } from '../lib/ilm';
+
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+const WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const texts = (n: number) => `${n} text${n > 1 ? 's' : ''}`;
+const external = (k: Kind) => k !== 'lectures';
+
+const all = SCIENCES.flatMap((s) => s.texts);
+const on = (pred: (href: string) => boolean) => all.filter((t) => t.ways.some((w) => w.kind === 'telegram' && pred(w.href))).length;
+const tgCount = on(() => true);
+const turaasCount = on((h) => h.startsWith(TG.turaas.url));
+---
+
+<section class="ilm-top ilm-night" aria-labelledby="ilm-title">
+  <div class="container ilm-head">
+    <div class="ilm-head__title">
+      <p class="ilm-eyebrow">Seeking knowledge</p>
+      <h1 id="ilm-title">
+        <span class="ilm-h1__en"><span class="ilm-ayn">ʿ</span>Ilm</span>
+        <span class="ilm-h1__ar" lang="ar">طلب العلم</span>
+      </h1>
+    </div>
+    <div class="ilm-head__side">
+      <p class="ilm-lede">
+        The classical texts Prof. Dr. Ali Mohamed Salah has taught, science by science, from the Qur'an and the creed to
+        the rules of ḥadīth and the method of the law.
+      </p>
+      <ol class="ilm-how">
+        <li><span><b>Choose a science.</b> Each one below is a field of the Islamic sciences.</span></li>
+        <li><span><b>Choose a text.</b> Each is a classical book, explained from beginning to end.</span></li>
+        <li><span><b>Listen or watch.</b> The recordings are on Telegram and on YouTube.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <nav class="container ilm-index" aria-labelledby="ilm-index-hd">
+    <p class="ilm-index__hd" id="ilm-index-hd">
+      <span>{WORDS[SCIENCES.length]} sciences</span>
+      <span class="ilm-dim">{textCount} texts · {tgCount} on Telegram</span>
+    </p>
+    <ol class="ilm-index__grid" data-stagger>
+      {
+        SCIENCES.map((s, i) => (
+          <li>
+            <a class="ilm-tile" href={`#${s.id}`}>
+              <span class="ilm-star" aria-hidden="true">
+                <svg viewBox="0 0 40 40">
+                  <rect x="8" y="8" width="24" height="24" />
+                  <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
+                </svg>
+                <i>{pad(i)}</i>
+              </span>
+              <span class="ilm-tile__en">{s.en}</span>
+              <span class="ilm-tile__ar" lang="ar">{s.ar}</span>
+              <span class="ilm-tile__n">{texts(s.texts.length)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+</section>
+
+<div class="ilm-paper">
+  {
+    SCIENCES.map((s, i) => (
+      <section class="container ilm-sci" id={s.id} aria-labelledby={`${s.id}-h`}>
+        <header class="ilm-sci__side">
+          <div class="ilm-sci__stick">
+            <span class="ilm-star ilm-star--ink" aria-hidden="true">
+              <svg viewBox="0 0 40 40">
+                <rect x="8" y="8" width="24" height="24" />
+                <rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)" />
+              </svg>
+              <i>{pad(i)}</i>
+            </span>
+            <h2 id={`${s.id}-h`}>{s.en}</h2>
+            <p class="ilm-sci__ar" lang="ar">{s.ar}</p>
+            <p class="ilm-sci__about">{s.about}</p>
+          </div>
+        </header>
+        <ol class="ilm-texts">
+          {s.texts.map((t: Text) => (
+            <li class="ilm-text" data-reveal data-y="18">
+              <div class="ilm-text__head">
+                <h3>{t.en}</h3>
+                <p class="ilm-text__ar" lang="ar">{t.ar}</p>
+              </div>
+              {(t.gloss || t.by) && (
+                <p class="ilm-text__gloss">
+                  {t.gloss}
+                  {t.by && <span class="ilm-text__by">{t.gloss ? ' · ' : ''}by {t.by}</span>}
+                </p>
+              )}
+              <ul class="ilm-ways">
+                {t.ways.map((w) => (
+                  <li>
+                    <a
+                      class:list={['ilm-way', `ilm-way--${w.kind}`]}
+                      href={w.href}
+                      target={external(w.kind) ? '_blank' : undefined}
+                      rel={external(w.kind) ? 'noopener' : undefined}
+                      title={w.where ? `${wayLabel(w.kind)}: ${w.where}` : undefined}
+                    >
+                      {w.kind === 'telegram' && (
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M14.5 2.2 1.6 7.1c-.6.2-.6 1 0 1.2l3.2 1.1 1.2 3.9c.1.4.6.5.9.2l1.8-1.6 3.3 2.4c.4.3.9.1 1-.4l2.3-10.9c.1-.6-.4-1-.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                          <path d="m4.8 9.4 7-5-5.4 6.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                        </svg>
+                      )}
+                      {w.kind === 'youtube' && (
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <rect x="1.2" y="3.2" width="13.6" height="9.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2" />
+                          <path d="M6.6 5.9v4.2L10.2 8Z" fill="currentColor" />
+                        </svg>
+                      )}
+                      {w.kind === 'lectures' && (
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M2 4h12M2 8h12M2 12h8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+                        </svg>
+                      )}
+                      <span class="ilm-way__l">{wayLabel(w.kind)}</span>
+                      {w.size && <span class="ilm-way__n">{w.size}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+
+  <section class="container ilm-more" aria-labelledby="ilm-more-h">
+    <h2 id="ilm-more-h" class="ilm-more__h">Beyond the texts</h2>
+    <div class="ilm-more__grid">
+      <a class="ilm-more__card" href={QA.ways[0].href} target="_blank" rel="noopener" data-reveal data-y="18">
+        <span class="ilm-more__ar" lang="ar">{QA.ar}</span>
+        <b>{QA.en}</b>
+        <span class="ilm-dim-ink">{QA.gloss} · {QA.ways[0].size} on YouTube ↗</span>
+      </a>
+      <a class="ilm-more__card" href="/lectures#s-talks-en" data-reveal data-y="18" data-delay="0.08">
+        <span class="ilm-more__ar" lang="ar">محاضرات</span>
+        <b>Talks in English and Somali</b>
+        <span class="ilm-dim-ink">Single lectures and conference talks · on the lectures page →</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<section class="ilm-night ilm-where" aria-labelledby="ilm-where-h">
+  <div class="container">
+    <div class="ilm-where__head">
+      <h2 id="ilm-where-h">Where the recordings are</h2>
+      <p class="ilm-dim">
+        He has no channel of his own. His lessons are kept by these archives, and by the mosque where he is imam.
+      </p>
+    </div>
+    <ul class="ilm-where__grid">
+      <li>
+        <a class="ilm-ch" href={TG.turaas.url} target="_blank" rel="noopener">
+          <span class="ilm-ch__k">Telegram</span>
+          <span class="ilm-ch__name" lang="ar">{TG.turaas.name}</span>
+          <span class="ilm-dim">The recorded heritage of the scholars of Somalia: {turaasCount} of the texts above.</span>
+          <span class="ilm-ch__go">Open on Telegram ↗</span>
+        </a>
+      </li>
+      <li>
+        <a class="ilm-ch" href={TG.muxaadiro.url} target="_blank" rel="noopener">
+          <span class="ilm-ch__k">Telegram</span>
+          <span class="ilm-ch__name" lang="ar">{TG.muxaadiro.name}</span>
+          <span class="ilm-dim">The most important Somali lectures: his series on sects, schools and religions.</span>
+          <span class="ilm-ch__go">Open on Telegram ↗</span>
+        </a>
+      </li>
+      <li>
+        <a class="ilm-ch" href={YT.kalmad.url} target="_blank" rel="noopener">
+          <span class="ilm-ch__k">YouTube</span>
+          <span class="ilm-ch__name">{YT.kalmad.name}</span>
+          <span class="ilm-dim">The books he teaches, filmed lesson by lesson.</span>
+          <span class="ilm-ch__go">Open on YouTube ↗</span>
+        </a>
+      </li>
+      <li>
+        <a class="ilm-ch" href={YT.tawfiiq.url} target="_blank" rel="noopener">
+          <span class="ilm-ch__k">YouTube</span>
+          <span class="ilm-ch__name">{YT.tawfiiq.name}</span>
+          <span class="ilm-dim">The channel of the Tawfiiq Islamic Centre, Oslo: the whole Qur'an explained.</span>
+          <span class="ilm-ch__go">Open on YouTube ↗</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { nav, showNav } from '../scripts/nav';
+  import { reveals } from '../scripts/reveals';
+
+  nav();
+  showNav();
+  reveals();
+</script>
+
+<style>
+  /* ---------- the night bands: black, light words, gold ---------- */
+  .ilm-night {
+    --cream: #f6efe2;
+    --cream-2: #a9a192;
+    --rule: rgb(246 239 226 / 0.12);
+    --gold-n: #d9b45a;
+    position: relative;
+    color: var(--cream);
+    background: #0c0b09;
+  }
+
+  .ilm-night :focus-visible {
+    outline-color: var(--gold-n);
+  }
+
+  .ilm-dim {
+    color: var(--cream-2);
+  }
+
+  .ilm-dim-ink {
+    color: var(--ink-3);
+  }
+
+  /* The gilded Arabic: the gold of the bar's calligraphy, a step deeper on paper. */
+  .ilm-h1__ar,
+  .ilm-sci__ar {
+    background: linear-gradient(112deg, oklch(70% 0.13 80) 0%, oklch(95% 0.1 95) 42%, oklch(78% 0.14 84) 58%, oklch(97% 0.08 97) 78%, oklch(68% 0.13 78) 100%);
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ilm-sci__ar {
+    background-image: linear-gradient(112deg, oklch(48% 0.1 74) 0%, oklch(64% 0.13 84) 42%, oklch(50% 0.11 76) 58%, oklch(66% 0.12 86) 78%, oklch(45% 0.1 74) 100%);
+  }
+
+  /* ---------- the opening ---------- */
+  .ilm-top {
+    padding: calc(var(--nav-h) + clamp(2.5rem, 6vh, 4.5rem)) 0 clamp(3rem, 6vw, 5rem);
+    border-bottom: 1px solid rgb(217 180 90 / 0.35);
+  }
+
+  .ilm-head {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+
+  .ilm-eyebrow {
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--gold-n);
+  }
+
+  .ilm-head h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 clamp(1rem, 3vw, 2.5rem);
+    margin-top: 0.6rem;
+    font-weight: 500;
+  }
+
+  .ilm-h1__en {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 12vw, 11rem);
+    line-height: 0.86;
+    letter-spacing: -0.05em;
+    color: var(--cream);
+  }
+
+  /* The ʿayn: a gold mark tucked against the I, not a stray quote. */
+  .ilm-ayn {
+    margin-right: -0.04em;
+    color: var(--gold-n);
+    font-weight: 400;
+  }
+
+  .ilm-h1__ar {
+    font-size: clamp(2.6rem, 6.5vw, 6rem);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .ilm-lede {
+    font-size: clamp(1.05rem, 1.25vw, 1.22rem);
+    line-height: 1.5;
+    color: var(--cream);
+    text-wrap: pretty;
+  }
+
+  .ilm-how {
+    margin-top: 1.6rem;
+    counter-reset: how;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ilm-how li {
+    counter-increment: how;
+    display: grid;
+    grid-template-columns: 1.8rem minmax(0, 1fr);
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--cream-2);
+  }
+
+  .ilm-how li::before {
+    content: counter(how);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-n);
+    padding-top: 0.08rem;
+  }
+
+  .ilm-how b {
+    font-weight: 500;
+    color: var(--cream);
+  }
+
+  /* ---------- the table of the sciences ---------- */
+  .ilm-index {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .ilm-index__hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    padding-bottom: 0.8rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+
+  .ilm-index__hd .ilm-dim {
+    font-weight: 400;
+  }
+
+  .ilm-index__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgb(217 180 90 / 0.45);
+  }
+
+  .ilm-index__grid li {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ilm-index__grid li:not(:nth-child(4n)) {
+    border-right: 1px solid var(--rule);
+  }
+
+  .ilm-tile {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 1rem;
+    align-items: center;
+    height: 100%;
+    padding: 1.15rem 1.25rem 1.15rem 1rem;
+    transition: background-color 0.35s var(--ease-out);
+  }
+
+  .ilm-tile .ilm-star {
+    grid-row: 1 / 4;
+    align-self: start;
+  }
+
+  .ilm-tile__en {
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .ilm-tile__ar {
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: var(--gold-n);
+    text-align: left;
+  }
+
+  .ilm-tile__n {
+    font-size: 0.78rem;
+    color: var(--cream-2);
+  }
+
+  .ilm-tile:hover {
+    background: rgb(246 239 226 / 0.045);
+  }
+
+  .ilm-tile:hover .ilm-star svg {
+    transform: rotate(45deg);
+  }
+
+  /* The star: two squares, one turned, a number at its heart. */
+  .ilm-star {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+  }
+
+  .ilm-star svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--gold-n);
+    stroke-width: 1;
+    transition: transform 0.9s var(--ease-out-quint);
+  }
+
+  .ilm-star i {
+    position: relative;
+    font-style: normal;
+    font-size: 0.72rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--cream);
+  }
+
+  .ilm-star--ink svg {
+    stroke: var(--gold-3);
+  }
+
+  .ilm-star--ink i {
+    color: var(--ink);
+  }
+
+  /* ---------- the sciences, on paper ---------- */
+  .ilm-paper {
+    padding: clamp(1rem, 3vw, 2rem) 0 clamp(4rem, 8vw, 6rem);
+  }
+
+  .ilm-sci {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 2rem clamp(2.5rem, 5vw, 5rem);
+    padding-block: clamp(3rem, 6vw, 4.75rem);
+    border-bottom: 1px solid var(--line-strong);
+    scroll-margin-top: calc(var(--nav-h) - 0.75rem);
+  }
+
+  .ilm-sci__stick {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+  }
+
+  .ilm-sci h2 {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 3.3rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .ilm-sci__ar {
+    margin-top: 0.35rem;
+    font-size: clamp(1.9rem, 3vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  .ilm-sci__about {
+    max-width: 26rem;
+    margin-top: 0.6rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .ilm-texts {
+    border-top: 1px solid var(--ink);
+  }
+
+  .ilm-text {
+    padding: 1.5rem 0 1.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ilm-text__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.5rem;
+  }
+
+  .ilm-text h3 {
+    font-size: clamp(1.2rem, 1.5vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .ilm-text__ar {
+    margin-left: auto;
+    font-size: clamp(1.35rem, 1.7vw, 1.65rem);
+    line-height: 1.5;
+    color: var(--gold-3);
+  }
+
+  .ilm-text__gloss {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-3);
+  }
+
+  .ilm-text__by {
+    color: var(--ink-2);
+  }
+
+  .ilm-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1rem;
+  }
+
+  .ilm-way {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 2.35rem;
+    padding: 0 1rem 0 0.85rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--ink);
+    transition:
+      background-color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
+  }
+
+  .ilm-way svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--gold-3);
+    transition: color 0.35s var(--ease-out);
+  }
+
+  .ilm-way__n {
+    padding-left: 0.55rem;
+    border-left: 1px solid var(--line-strong);
+    font-weight: 400;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    transition:
+      color 0.35s var(--ease-out),
+      border-color 0.35s var(--ease-out);
+  }
+
+  .ilm-way:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .ilm-way:hover svg {
+    color: var(--gold-line);
+  }
+
+  .ilm-way:hover .ilm-way__n {
+    color: rgb(246 239 226 / 0.65);
+    border-color: rgb(246 239 226 / 0.25);
+  }
+
+  /* ---------- beyond the texts ---------- */
+  .ilm-more {
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .ilm-more__h {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .ilm-more__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(2rem, 4vw, 4rem);
+  }
+
+  .ilm-more__card {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1.4rem 0 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ilm-more__card b {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .ilm-more__card .ilm-dim-ink {
+    font-size: 0.88rem;
+  }
+
+  .ilm-more__ar {
+    font-size: 1.4rem;
+    line-height: 1.5;
+    color: var(--gold-3);
+    text-align: left;
+  }
+
+  .ilm-more__card:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---------- where the recordings are ---------- */
+  .ilm-where {
+    padding-block: clamp(3.5rem, 7vw, 5.5rem);
+    border-top: 1px solid rgb(217 180 90 / 0.35);
+  }
+
+  .ilm-where__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.6rem 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .ilm-where__head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.3vw, 2.3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+
+  .ilm-where__head p {
+    max-width: 30rem;
+    font-size: 0.98rem;
+    text-wrap: pretty;
+  }
+
+  .ilm-where__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .ilm-ch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    height: 100%;
+    padding: 1.3rem 1.3rem 1.2rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    transition:
+      border-color 0.35s var(--ease-out),
+      background-color 0.35s var(--ease-out);
+  }
+
+  .ilm-ch__k {
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-n);
+  }
+
+  .ilm-ch__name {
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--cream);
+  }
+
+  .ilm-ch__name[lang='ar'] {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .ilm-ch__go {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-weight: 500;
+    color: var(--cream);
+  }
+
+  .ilm-ch:hover {
+    border-color: rgb(217 180 90 / 0.6);
+    background: rgb(246 239 226 / 0.03);
+  }
+
+  /* ---------- narrower screens ---------- */
+  @media (max-width: 1100px) {
+    .ilm-index__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ilm-index__grid li:not(:nth-child(4n)) {
+      border-right: 0;
+    }
+
+    .ilm-index__grid li:not(:nth-child(3n)) {
+      border-right: 1px solid var(--rule);
+    }
+
+    .ilm-where__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .ilm-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ilm-sci {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .ilm-sci__stick {
+      position: static;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .ilm-index__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ilm-index__grid li:not(:nth-child(3n)) {
+      border-right: 0;
+    }
+
+    .ilm-index__grid li:nth-child(odd) {
+      border-right: 1px solid var(--rule);
+    }
+
+    .ilm-tile {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      row-gap: 0.2rem;
+      padding: 1rem 0.9rem 1rem 0.2rem;
+    }
+
+    .ilm-index__grid li:nth-child(even) .ilm-tile {
+      padding-left: 0.9rem;
+    }
+
+    .ilm-tile .ilm-star {
+      grid-row: auto;
+      width: 2.3rem;
+      height: 2.3rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ilm-tile__en {
+      font-size: 0.92rem;
+    }
+
+    .ilm-tile__ar {
+      font-size: 1rem;
+    }
+
+    .ilm-more__grid,
+    .ilm-where__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ilm-text__ar {
+      margin-left: 0;
+      width: 100%;
+      text-align: right;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ilm-star svg,
+    .ilm-tile,
+    .ilm-way {
+      transition: none;
+    }
+  }
+</style>

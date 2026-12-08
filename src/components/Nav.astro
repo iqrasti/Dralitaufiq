@@ -1,11 +1,11 @@
 ---
 /**
  * The bar (2026-11-23, "Signature", picked as A): his name in the gilded calligraphy, a thin gold
- * rule, then "Prof. Dr." over "Ali Mohamed Salah"; Home, Lectures and Contact as words on the right and
+ * rule, then "Prof. Dr." over "Ali Mohamed Salah"; Home, Lectures, Ilm and Contact as words on the right and
  * Books as the polished-gold button after them. Clear over the black hero; once the page scrolls, a
  * solid band (paper, or black on the night pages) with a gold hairline under it. On a phone the
  * name stays, Books stays as the button beside the menu, and the menu opens as a black page of its
- * own with the three links large and the calligraphy at its foot.
+ * own with the links large and the calligraphy at its foot.
  */
 import profile from '../data/profile.json';
 import calligraphy from '../assets/hero/calligraphy-name.png';
@@ -14,17 +14,18 @@ interface Props {
   /* Books, Lectures and Contact open their pages from anywhere, and an inner page marks its own.
      About has no link: it is the close of the home page, met by scrolling. */
   page?: 'home' | 'inner';
-  current?: 'books' | 'lectures' | 'contact';
+  current?: 'books' | 'lectures' | 'ilm' | 'contact';
   booksHref?: string;
 }
 
 const { page = 'home', current, booksHref = '/books' } = Astro.props;
 const home = page === 'home';
-const here = (k: 'home' | 'books' | 'lectures' | 'contact') => (k === 'home' ? home : !home && current === k);
+const here = (k: 'home' | 'books' | 'lectures' | 'ilm' | 'contact') => (k === 'home' ? home : !home && current === k);
 const links = [
   { k: 'home' as const, href: home ? '#top' : '/', en: 'Home', ar: 'الرئيسية' },
   { k: 'books' as const, href: booksHref, en: 'Books', ar: 'الكتب' },
   { k: 'lectures' as const, href: '/lectures', en: 'Lectures', ar: 'الدروس' },
+  { k: 'ilm' as const, href: '/ilm', en: 'Ilm', ar: 'العلم' },
   { k: 'contact' as const, href: '/contact', en: 'Contact', ar: 'تواصل' },
 ];
 ---
@@ -95,7 +96,8 @@ const links = [
   .nav.is-light,
   .nav.is-open,
   :global(html.lectures-night) .nav,
-  :global(html.books-night) .nav {
+  :global(html.books-night) .nav,
+  :global(html.ilm-night) .nav {
     --fg: oklch(97% 0.005 80);
     --fg-2: rgb(246 239 226 / 0.78);
     --fg-3: rgb(246 239 226 / 0.58);
@@ -105,7 +107,8 @@ const links = [
   /* The lectures and the books are at night (html.lectures-night / html.books-night, set by each page
      before the bar paints): the band is black there. */
   :global(html.lectures-night) .nav,
-  :global(html.books-night) .nav {
+  :global(html.books-night) .nav,
+  :global(html.ilm-night) .nav {
     --paper: #0c0b09;
     --accent: #d9b45a;
   }
@@ -242,6 +245,26 @@ const links = [
     height: 1.5px;
     background: var(--gold-mid);
     transition: transform 0.5s var(--ease-out-quint);
+  }
+
+  /* Between a phone and a laptop (a tablet upright, 768) four words and Books leave the name too
+     little room at the full spacing: the links close up. */
+  @media (min-width: 761px) and (max-width: 1040px) {
+    .nav__end,
+    .nav__menu {
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 761px) and (max-width: 900px) {
+    .nav__end,
+    .nav__menu {
+      gap: 1.05rem;
+    }
+
+    .nav__link {
+      font-size: 0.86rem;
+    }
   }
 
   /* ---------- phones ---------- */
