@@ -1,5 +1,5 @@
 /**
- * The ʿilm page (/ilm): his teaching of the classical texts, science by science.
+ * The ʿilm page (/ilm): the texts he has taught, science by science.
  *
  * Sources, all checked 2026-12-08:
  * - Telegram: the list the client forwarded (2026-11-29), eleven posts under seven headings. Ten are in
@@ -37,6 +37,8 @@ export interface Way {
   size?: string;
   /* Where it is, under the link. */
   where?: string;
+  /* What the link says, when not the usual words for its kind. */
+  label?: string;
 }
 
 export interface Text {
@@ -54,6 +56,8 @@ export interface Science {
   ar: string;
   /* One line for someone new to it: what this science is about. */
   about: string;
+  /* A picture of him teaching it, from the lectures page's checked portraits (public/lecture-portraits). */
+  pic?: string;
   texts: Text[];
 }
 
@@ -83,6 +87,7 @@ export const SCIENCES: Science[] = [
     en: "The Qur'an",
     ar: 'التفسير وعلوم القرآن',
     about: "The meaning of the Qur'an, verse by verse, and the manners of those who carry it.",
+    pic: 'quran',
     texts: [
       { id: 'tafsir', ar: 'تفسير القرآن الكريم', en: "The whole Qur'an, explained", gloss: 'From al-Fātiḥah to an-Nās, sūrah by sūrah', ways: [room('quran')] },
       { id: 'jalalayn', ar: 'تفسير الجلالين', en: 'Tafsīr al-Jalālayn', gloss: "The whole Qur'an in brief", ways: [room('brief')] },
@@ -116,7 +121,8 @@ export const SCIENCES: Science[] = [
         ar: 'سلسلة محاضرات في الفرق والمذاهب والأديان المعاصرة',
         en: 'Sects, schools and religions of today',
         gloss: 'A series of lectures',
-        ways: [tg('768', 0, 'muxaadiro')],
+        /* What the post holds cannot be seen outside the app, so the link only opens it. */
+        ways: [{ ...tg('768', 0, 'muxaadiro'), label: 'Open on Telegram' }],
       },
     ],
   },
@@ -125,6 +131,7 @@ export const SCIENCES: Science[] = [
     en: 'Ḥadīth',
     ar: 'علم الحديث',
     about: 'The sayings and practice of the Prophet ﷺ, and what they teach.',
+    pic: 'riyad',
     texts: [
       { id: 'muharrar', ar: 'المحرر في الحديث', en: 'Al-Muḥarrar fī al-Ḥadīth', gloss: 'The ḥadīth of the rulings, edited and checked', ways: [tg('63218', 110)] },
       { id: 'riyad', ar: 'رياض الصالحين', en: 'Riyāḍ aṣ-Ṣāliḥīn', gloss: 'The gardens of the righteous', ways: [room('riyad')] },
@@ -181,6 +188,7 @@ export const SCIENCES: Science[] = [
     en: 'Sīrah',
     ar: 'السيرة النبوية',
     about: 'The life of the Prophet ﷺ, and of the Companions who stood with him.',
+    pic: 'sira',
     texts: [
       { id: 'sira', ar: 'السيرة النبوية', en: "The Prophet's life", ways: [room('sira')] },
       { id: 'companions', ar: 'صور من حياة الصحابة', en: 'Lives of the Companions', gloss: 'One Companion at a time', ways: [room('companions')] },
@@ -191,6 +199,7 @@ export const SCIENCES: Science[] = [
     en: 'Manners and remembrance',
     ar: 'الآداب والأذكار',
     about: 'The words of remembrance for each moment of the day, and the manners of a student of knowledge.',
+    pic: 'hisn',
     texts: [
       { id: 'hisn', ar: 'حصن المسلم', en: 'Ḥiṣn al-Muslim', gloss: 'The fortress of the Muslim: the daily words of remembrance', ways: [tg('63294', 3), room('hisn')] },
       {

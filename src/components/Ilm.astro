@@ -1,6 +1,6 @@
 ---
 /**
- * The ʿilm page: the classical texts he has taught, science by science (data in lib/ilm.ts).
+ * The ʿilm page: the texts he has taught, science by science (data in lib/ilm.ts).
  *
  * A black band opens it, as on the lectures and books pages: the title, how the page is read, and the
  * sciences as a table of contents, each under a gold eight-pointed star with its number. Then on white
@@ -24,7 +24,6 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
 <section class="ilm-top ilm-night" aria-labelledby="ilm-title">
   <div class="container ilm-head">
     <div class="ilm-head__title">
-      <p class="ilm-eyebrow">Seeking knowledge</p>
       <h1 id="ilm-title">
         <span class="ilm-h1__en"><span class="ilm-ayn">ʿ</span>Ilm</span>
         <span class="ilm-h1__ar" lang="ar">طلب العلم</span>
@@ -32,12 +31,12 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
     </div>
     <div class="ilm-head__side">
       <p class="ilm-lede">
-        The classical texts Prof. Dr. Ali Mohamed Salah has taught, science by science, from the Qur'an and the creed to
-        the rules of ḥadīth and the method of the law.
+        The texts Prof. Dr. Ali Mohamed Salah has taught, science by science, from the Qur'an and the creed to the rules
+        of ḥadīth and the method of the law.
       </p>
       <ol class="ilm-how">
         <li><span><b>Choose a science.</b> Each one below is a field of the Islamic sciences.</span></li>
-        <li><span><b>Choose a text.</b> Each is a classical book, explained from beginning to end.</span></li>
+        <li><span><b>Choose a text.</b> Each is a book he teaches, explained lesson by lesson.</span></li>
         <li><span><b>Listen or watch.</b> The recordings are on Telegram and on YouTube.</span></li>
       </ol>
     </div>
@@ -87,6 +86,19 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
             <h2 id={`${s.id}-h`}>{s.en}</h2>
             <p class="ilm-sci__ar" lang="ar">{s.ar}</p>
             <p class="ilm-sci__about">{s.about}</p>
+            {s.pic && (
+              <img
+                class="ilm-sci__pic"
+                src={`/lecture-portraits/${s.pic}-480.webp`}
+                srcset={[480, 960, 1600].map((w) => `/lecture-portraits/${s.pic}-${w}.webp ${w}w`).join(', ')}
+                sizes="(max-width: 900px) 92vw, 30vw"
+                alt="Prof. Dr. Ali Mohamed Salah teaching"
+                width="1600"
+                height="900"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
           </div>
         </header>
         <ol class="ilm-texts">
@@ -110,7 +122,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
                       href={w.href}
                       target={external(w.kind) ? '_blank' : undefined}
                       rel={external(w.kind) ? 'noopener' : undefined}
-                      title={w.where ? `${wayLabel(w.kind)}: ${w.where}` : undefined}
+                      title={w.where ? `${w.label ?? wayLabel(w.kind)}: ${w.where}` : undefined}
                     >
                       {w.kind === 'telegram' && (
                         <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -129,7 +141,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
                           <path d="M2 4h12M2 8h12M2 12h8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
                         </svg>
                       )}
-                      <span class="ilm-way__l">{wayLabel(w.kind)}</span>
+                      <span class="ilm-way__l">{w.label ?? wayLabel(w.kind)}</span>
                       {w.size && <span class="ilm-way__n">{w.size}</span>}
                     </a>
                   </li>
@@ -164,7 +176,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
     <div class="ilm-where__head">
       <h2 id="ilm-where-h">Where the recordings are</h2>
       <p class="ilm-dim">
-        He has no channel of his own. His lessons are kept by these archives, and by the mosque where he is imam.
+        Every recording on this page is kept on one of these channels.
       </p>
     </div>
     <ul class="ilm-where__grid">
@@ -214,6 +226,11 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
 </script>
 
 <style>
+  /* Black behind the page too, so a phone pulled past either end shows the night, as on the lectures. */
+  :global(html.ilm-night) {
+    background: #0c0b09;
+  }
+
   /* ---------- the night bands: black, light words, gold ---------- */
   .ilm-night {
     --cream: #f6efe2;
@@ -264,19 +281,11 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
     align-items: end;
   }
 
-  .ilm-eyebrow {
-    font-size: 0.82rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--gold-n);
-  }
-
   .ilm-head h1 {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 clamp(1rem, 3vw, 2.5rem);
-    margin-top: 0.6rem;
     font-weight: 500;
   }
 
@@ -404,7 +413,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
   }
 
   .ilm-tile__n {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--cream-2);
   }
 
@@ -440,7 +449,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
   .ilm-star i {
     position: relative;
     font-style: normal;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
@@ -492,10 +501,20 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
     text-align: left;
   }
 
+  .ilm-sci__pic {
+    width: min(100%, 26rem);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-top: 1.6rem;
+    object-fit: cover;
+    border-radius: 2px;
+    background: var(--paper-3);
+  }
+
   .ilm-sci__about {
     max-width: 26rem;
     margin-top: 0.6rem;
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.55;
     color: var(--ink-2);
     text-wrap: pretty;
@@ -690,8 +709,8 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
     gap: 0.45rem;
     height: 100%;
     padding: 1.3rem 1.3rem 1.2rem;
-    border: 1px solid var(--rule);
     border-radius: 3px;
+    background: rgb(246 239 226 / 0.045);
     font-size: 0.88rem;
     line-height: 1.45;
     transition:
@@ -700,7 +719,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
   }
 
   .ilm-ch__k {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -728,8 +747,7 @@ const turaasCount = on((h) => h.startsWith(TG.turaas.url));
   }
 
   .ilm-ch:hover {
-    border-color: rgb(217 180 90 / 0.6);
-    background: rgb(246 239 226 / 0.03);
+    background: rgb(246 239 226 / 0.085);
   }
 
   /* ---------- narrower screens ---------- */
