@@ -15,8 +15,8 @@ import { SCIENCES, QA, TG, YT, wayLabel, type Pic, type Text } from '../lib/ilm'
 
 /* The picture is zoomed by `zs` inside its 4:3 panel, so it is asked for that much wider than the panel. */
 const pic = (p: Pic) => ({
-  src: `/lecture-portraits/${p.file}-960.webp`,
-  srcset: [480, 960, 1600].map((w) => `/lecture-portraits/${p.file}-${w}.webp ${w}w`).join(', '),
+  src: `/ilm-portraits/${p.file}-960.webp`,
+  srcset: [480, 960, 1600].map((w) => `/ilm-portraits/${p.file}-${w}.webp ${w}w`).join(', '),
   sizes: `(max-width: 860px) calc((100vw - 2.2rem) * ${((4 / 3) * p.zs).toFixed(2)}), ${Math.round((660 * 4 * p.zs) / 3)}px`,
   style: `--fx: ${p.fx}%; --ox: ${p.ox}%; --zs: ${p.zs}`,
 });
