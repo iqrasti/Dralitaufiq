@@ -1,5 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { file } from 'astro/loaders';
+import { articleLoader } from './lib/article-loader';
 import { z } from 'astro/zod';
 
 const books = defineCollection({
@@ -36,4 +37,19 @@ const books = defineCollection({
     }),
 });
 
-export const collections = { books };
+/* Articles written in the editor at /keystatic (keystatic.config.ts): one folder each with an
+   index.mdoc. Only the ones ticked "Published" are shown (lib/articles.ts). */
+const articles = defineCollection({
+  loader: articleLoader('src/content/articles'),
+  schema: z.object({
+    title: z.string(),
+    published: z.boolean().default(false),
+    date: z.coerce.date(),
+    language: z.enum(['en', 'ar', 'so']).default('en'),
+    author: z.string(),
+    summary: z.string(),
+    cover: z.object({ image: z.string().nullable().default(null), alt: z.string().default('') }).default({ image: null, alt: '' }),
+  }),
+});
+
+export const collections = { books, articles };

@@ -1,0 +1,125 @@
+---
+/* The articles: every published article, newest first. Written in the editor at /keystatic
+   (keystatic.config.ts); with none published the page says so. */
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { publishedArticles, articleHref, dateLine, LANGUAGES } from '../../lib/articles';
+
+const articles = await publishedArticles();
+---
+
+<Base
+  title="Articles · Prof. Dr. Ali Mohamed Salah"
+  description="Articles by Prof. Dr. Ali Mohamed Salah, in English, Arabic and Somali."
+>
+  <Nav page="inner" current="articles" />
+  <main class="arts">
+    <div class="container arts__body">
+      <h1 class="arts__h">Articles</h1>
+      <p class="arts__lede">Writing in English, Arabic and Somali.</p>
+      {
+        articles.length === 0 ? (
+          <p class="arts__none">The first articles are on their way.</p>
+        ) : (
+          <ol class="arts__list">
+            {articles.map((a) => {
+              const l = LANGUAGES[a.data.language];
+              return (
+                <li class="arts__item">
+                  <a class="arts__link" href={articleHref(a)} lang={a.data.language} dir={l.dir}>
+                    <span class="arts__meta" dir="ltr" lang="en">
+                      <time datetime={a.data.date.toISOString().slice(0, 10)}>{dateLine(a.data.date)}</time>
+                      {a.data.language !== 'en' && <span class="arts__lang">{l.name}</span>}
+                    </span>
+                    <span class="arts__title">{a.data.title}</span>
+                    <span class="arts__sum">{a.data.summary}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        )
+      }
+    </div>
+  </main>
+  <Footer page="inner" />
+  <script>
+    import { nav, showNav } from '../../scripts/nav';
+    import { reveals } from '../../scripts/reveals';
+    nav();
+    showNav();
+    reveals();
+  </script>
+</Base>
+
+<style>
+  .arts {
+    padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem));
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+    min-height: 70svh;
+  }
+  .arts__body {
+    max-width: 50rem;
+  }
+  .arts__h {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 4.4vw, 4.8rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .arts__lede,
+  .arts__none {
+    margin-top: 1rem;
+    color: var(--ink-2);
+  }
+  .arts__list {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--gold-line);
+  }
+  .arts__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .arts__link {
+    display: grid;
+    gap: 0.45rem;
+    padding: clamp(1.4rem, 3vw, 2rem) 0;
+    transition: padding-inline-start 0.4s var(--ease-out);
+  }
+  .arts__link:hover,
+  .arts__link:focus-visible {
+    padding-inline-start: 0.6rem;
+  }
+  .arts__meta {
+    display: flex;
+    font-family: var(--font-body);
+    gap: 0.8rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .arts__lang {
+    color: var(--accent);
+  }
+  .arts__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .arts__link[lang='ar'] .arts__title,
+  .arts__link[lang='ar'] .arts__sum {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+  .arts__link[lang='ar'] .arts__title {
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    line-height: 1.4;
+  }
+  .arts__sum {
+    color: var(--ink-2);
+    max-width: 42rem;
+  }
+</style>
