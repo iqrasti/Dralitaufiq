@@ -1,0 +1,203 @@
+---
+/* One article, /articles/<slug>: the title, who wrote it and when, the picture if there is one, and
+   the text as the editor wrote it. Right to left for an Arabic article. For search: its own title and
+   summary, the picture as the shared image, and schema.org Article and BreadcrumbList data. */
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { publishedArticles, articleHref, dateLine, minutes, LANGUAGES } from '../../lib/articles';
+import { personRef } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  return (await publishedArticles()).map((a) => ({ params: { slug: a.id }, props: { article: a } }));
+}
+
+const { article } = Astro.props;
+const d = article.data;
+const l = LANGUAGES[d.language];
+const { Content } = await render(article);
+const url = new URL(articleHref(article), Astro.site).href;
+const image = d.cover.image ? new URL(d.cover.image, Astro.site).href : undefined;
+const title = `${d.title} · Ali Mohamed Salah`;
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.summary,
+  inLanguage: d.language,
+  datePublished: d.date.toISOString().slice(0, 10),
+  author: d.author.includes('Ali Mohamed Salah') ? personRef(Astro.site) : { '@type': 'Person', name: d.author },
+  ...(image ? { image } : {}),
+  mainEntityOfPage: url,
+};
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Articles', item: new URL('/articles', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: d.title, item: url },
+  ],
+};
+---
+
+<Base title={title.length <= 70 ? title : d.title} description={d.summary} image={image} imageAlt={d.cover.alt || undefined} type="article">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(crumbs)} />
+  <Nav page="inner" current="articles" />
+  <main class="art">
+    <article class="container art__body" lang={d.language} dir={l.dir}>
+      <p class="art__back" dir="ltr" lang="en"><a class="link" href="/articles">All articles</a></p>
+      <h1 class="art__h">{d.title}</h1>
+      <p class="art__by" dir="ltr" lang="en">
+        {d.author} · <time datetime={d.date.toISOString().slice(0, 10)}>{dateLine(d.date)}</time> · {minutes(article.body)} min read
+      </p>
+      {
+        d.cover.image && (
+          <figure class="art__fig">
+            <img src={d.cover.image} alt={d.cover.alt} decoding="async" fetchpriority="high" />
+          </figure>
+        )
+      }
+      <div class="art__text prose"><Content /></div>
+    </article>
+  </main>
+  <Footer page="inner" />
+  <script>
+    import { nav, showNav } from '../../scripts/nav';
+    import { reveals } from '../../scripts/reveals';
+    nav();
+    showNav();
+    reveals();
+  </script>
+</Base>
+
+<style is:global>
+  .art {
+    padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem));
+    padding-bottom: clamp(3rem, 7vw, 5rem);
+  }
+  .art__body {
+    max-width: 44rem;
+  }
+  .art__back {
+    font-size: 0.9rem;
+  }
+  .art__h {
+    margin-top: 1.4rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .art__body[lang='ar'] .art__h,
+  .art__body[lang='ar'] .art__text {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+  .art__body[lang='ar'] .art__h {
+    line-height: 1.35;
+  }
+  .art__by {
+    margin-top: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    color: var(--ink-3);
+  }
+  .art__fig {
+    margin: clamp(1.8rem, 4vw, 2.8rem) 0 0;
+  }
+  .art__fig img {
+    width: 100%;
+    height: auto;
+    border-radius: 2px;
+    box-shadow: var(--shadow-plate);
+  }
+  .art__text {
+    margin-top: clamp(1.8rem, 4vw, 2.8rem);
+    font-size: 1.1rem;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .art__body[lang='ar'] .art__text {
+    font-size: 1.35rem;
+    line-height: 2;
+  }
+  .art__text > * + * {
+    margin-top: 1.1em;
+  }
+  .art__text h2,
+  .art__text h3,
+  .art__text h4 {
+    margin-top: 2em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .art__body[lang='ar'] .art__text :is(h2, h3, h4) {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+  .art__text h2 {
+    font-size: 1.6rem;
+  }
+  .art__text h3 {
+    font-size: 1.3rem;
+  }
+  .art__text ul,
+  .art__text ol {
+    padding-inline-start: 1.4rem;
+  }
+  .art__text ul {
+    list-style: disc;
+  }
+  .art__text ol {
+    list-style: decimal;
+  }
+  .art__text li + li {
+    margin-top: 0.4em;
+  }
+  .art__text blockquote {
+    padding-inline-start: 1.2rem;
+    border-inline-start: 2px solid var(--gold-line);
+    color: var(--ink);
+  }
+  .art__text a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .art__text img {
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+  .art__text hr {
+    border: 0;
+    border-top: 1px solid var(--gold-line);
+    margin-block: 2.4em;
+  }
+  .art__text table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+  .art__text th,
+  .art__text td {
+    padding: 0.5em 0.7em;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+  }
+  .art__text pre {
+    overflow-x: auto;
+    padding: 1rem;
+    background: var(--paper-2);
+    font-size: 0.9rem;
+  }
+</style>
