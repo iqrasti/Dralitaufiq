@@ -7,6 +7,7 @@ import fs from 'node:fs';
    lib/lectures.ts, which node cannot load without its bundler. */
 
 const src = fs.readFileSync(new URL('../src/lib/ilm.ts', import.meta.url), 'utf8');
+const lectures = fs.readFileSync(new URL('../src/lib/lectures.ts', import.meta.url), 'utf8');
 
 const SENT_TELEGRAM = ['63306', '768', '63218', '63242', '63288', '63239', '63234', '63085', '63223', '74874', '63294'];
 const SENT_PLAYLISTS = [
@@ -28,6 +29,16 @@ test('every Telegram post the client sent is on the page, once', () => {
 test('every playlist the client sent is on the page, once', () => {
   const lists = [...src.matchAll(/yt\('(PL[\w-]+)'/g)].map((m) => m[1]);
   assert.deepEqual([...lists].sort(), [...SENT_PLAYLISTS].sort());
+});
+
+/* The seven lesson series link straight to their own playlists (lib/lectures.ts), not to the lectures page. */
+const SERIES_ON_PAGE = ['quran', 'brief', 'riyad', 'bulugh', 'sira', 'companions', 'hisn'];
+
+test('each lesson series of the lectures page is on the page, once, as its own playlist', () => {
+  const keys = [...src.matchAll(/series\('(\w+)'\)/g)].map((m) => m[1]);
+  assert.deepEqual([...keys].sort(), [...SERIES_ON_PAGE].sort());
+  for (const k of keys) assert.match(lectures, new RegExp(`\\b${k}: \\{[^}]*pl: 'PL[\\w-]+'`), k);
+  assert.ok(!src.includes('/lectures#'), 'no text links to the lectures page any more');
 });
 
 test('no tracking parameters ride along on the links', () => {
