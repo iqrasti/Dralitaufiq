@@ -10,11 +10,14 @@
  * wide screens every picture is the same 4:3 panel, held at the top of a long page of texts; on
  * phones each spread stacks, texts first. A night band closes it with the channels.
  */
-import { SCIENCES, QA, TG, YT, wayLabel, type Text } from '../lib/ilm';
+import { SCIENCES, QA, TG, YT, wayLabel, type Pic, type Text } from '../lib/ilm';
 
-const pic = (name: string) => ({
-  src: `/ilm-portraits/${name}-1200.webp`,
-  srcset: [800, 1200, 1600].map((w) => `/ilm-portraits/${name}-${w}.webp ${w}w`).join(', '),
+/* The picture is zoomed by `zs` inside its 4:3 panel, so it is asked for that much wider than the panel. */
+const pic = (p: Pic) => ({
+  src: `/lecture-portraits/${p.file}-960.webp`,
+  srcset: [480, 960, 1600].map((w) => `/lecture-portraits/${p.file}-${w}.webp ${w}w`).join(', '),
+  sizes: `(max-width: 860px) calc((100vw - 2.2rem) * ${((4 / 3) * p.zs).toFixed(2)}), ${Math.round((660 * 4 * p.zs) / 3)}px`,
+  style: `--fx: ${p.fx}%; --ox: ${p.ox}%; --zs: ${p.zs}`,
 });
 
 const contents = [...SCIENCES.map((s) => ({ id: s.id, en: s.en, ar: s.ar })), { id: 'also', en: 'Also', ar: QA.ar }];
@@ -50,7 +53,7 @@ const channels = [
 <div class="ilm-paper">
   <div class="ilm-wrap">
     {
-      [...SCIENCES, { id: 'also', en: 'Also', ar: QA.ar, pic: '', texts: [QA] }].map((s, i) => (
+      [...SCIENCES, { id: 'also', en: 'Also', ar: QA.ar, pic: undefined, texts: [QA] }].map((s, i) => (
         <section
           class:list={['ilm-spread', { 'ilm-spread--flip': i % 2 === 1, 'ilm-spread--one': !s.pic }]}
           id={s.id}
@@ -61,10 +64,9 @@ const channels = [
               <figure class="ilm-spread__pic">
                 <img
                   {...pic(s.pic)}
-                  sizes="(max-width: 860px) calc(100vw - 2.2rem), 660px"
                   alt="Prof. Dr. Ali Mohamed Salah teaching"
                   width="1600"
-                  height="1200"
+                  height="900"
                   loading="lazy"
                   decoding="async"
                 />
@@ -288,6 +290,9 @@ const channels = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--fx, 50%) 28%;
+    transform: scale(var(--zs, 1));
+    transform-origin: var(--ox, 50%) 12%;
   }
 
   .ilm-spread__page {
