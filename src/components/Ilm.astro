@@ -1,0 +1,624 @@
+---
+/**
+ * The ʿilm page: the texts he has taught, science by science (data in lib/ilm.ts). Mockup G,
+ * "a book of spreads", picked 2026-12-08.
+ *
+ * A night band opens it with the contents: each science in English, a dotted leader, its name in
+ * Arabic. Then on paper one two-page spread per science, a picture of him on one side and its texts
+ * on the other, the sides swapping each time. Each text gives its Arabic title, the title
+ * transliterated, a few words on what it means, and where to hear it with how much is there. On
+ * wide screens every picture is the same 4:3 panel, held at the top of a long page of texts; on
+ * phones each spread stacks, texts first. A night band closes it with the channels.
+ */
+import { SCIENCES, QA, TG, YT, wayLabel, type Pic, type Text } from '../lib/ilm';
+
+/* The picture is zoomed by `zs` inside its 4:3 panel, so it is asked for that much wider than the panel. */
+const pic = (p: Pic) => ({
+  src: `/lecture-portraits/${p.file}-960.webp`,
+  srcset: [480, 960, 1600].map((w) => `/lecture-portraits/${p.file}-${w}.webp ${w}w`).join(', '),
+  sizes: `(max-width: 860px) calc((100vw - 2.2rem) * ${((4 / 3) * p.zs).toFixed(2)}), ${Math.round((660 * 4 * p.zs) / 3)}px`,
+  style: `--fx: ${p.fx}%; --ox: ${p.ox}%; --zs: ${p.zs}`,
+});
+
+const contents = [...SCIENCES.map((s) => ({ id: s.id, en: s.en, ar: s.ar })), { id: 'also', en: 'Also', ar: QA.ar }];
+const channels = [
+  { k: 'Telegram', name: TG.turaas.name, ar: true, href: TG.turaas.url, go: 'Open on Telegram' },
+  { k: 'Telegram', name: TG.muxaadiro.name, ar: true, href: TG.muxaadiro.url, go: 'Open on Telegram' },
+  { k: 'YouTube', name: YT.kalmad.name, ar: false, href: YT.kalmad.url, go: 'Open on YouTube' },
+  { k: 'YouTube', name: YT.tawfiiq.name, ar: false, href: YT.tawfiiq.url, go: 'Open on YouTube' },
+];
+---
+
+<section class="ilm-toc" id="contents" aria-labelledby="ilm-h">
+  <div class="ilm-wrap">
+    <h1 class="ilm-run" id="ilm-h"><span class="ilm-sr">ʿIlm: </span>Contents</h1>
+    <ol class="ilm-lead">
+      {
+        contents.map((c) => (
+          <li>
+            <a href={`#${c.id}`}>
+              <span class="ilm-lead__en">{c.en}</span>
+              <span class="ilm-lead__dots" aria-hidden="true" />
+              <span class="ilm-lead__ar" lang="ar">
+                {c.ar}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<div class="ilm-paper">
+  <div class="ilm-wrap">
+    {
+      [...SCIENCES, { id: 'also', en: 'Also', ar: QA.ar, pic: undefined, texts: [QA] }].map((s, i) => (
+        <section
+          class:list={['ilm-spread', { 'ilm-spread--flip': i % 2 === 1, 'ilm-spread--one': !s.pic }]}
+          id={s.id}
+          aria-labelledby={`${s.id}-h`}
+        >
+          {s.pic && (
+            <div class="ilm-spread__side">
+              <figure class="ilm-spread__pic">
+                <img
+                  {...pic(s.pic)}
+                  alt="Prof. Dr. Ali Mohamed Salah teaching"
+                  width="1600"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </figure>
+            </div>
+          )}
+          <div class="ilm-spread__page">
+            <h2 class="ilm-spread__h" id={`${s.id}-h`}>
+              {s.en}
+            </h2>
+            <div class="ilm-texts">
+              {s.texts.map((t: Text) => (
+                <article class="ilm-text" id={`t-${t.id}`}>
+                  <h3 class="ilm-text__ar" lang="ar">
+                    {t.ar}
+                  </h3>
+                  <div>
+                    <p class="ilm-text__en">{t.en}</p>
+                    {t.m && <p class="ilm-text__m">{t.m}</p>}
+                    <p class="ilm-text__go">
+                      {t.ways.map((w) => (
+                        <span class="ilm-go">
+                          <a class="ilm-go__a" href={w.href} target="_blank" rel="noopener">
+                            {w.kind === 'telegram' ? (
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M14.5 2.2 1.6 7.1c-.6.2-.6 1 0 1.2l3.2 1.1 1.2 3.9c.1.4.6.5.9.2l1.8-1.6 3.3 2.4c.4.3.9.1 1-.4l2.3-10.9c.1-.6-.4-1-.8-.8Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                                <path d="m4.8 9.4 7-5-5.4 6.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                              </svg>
+                            ) : (
+                              <svg viewBox="0 0 16 16" aria-hidden="true">
+                                <rect x="1.2" y="3.2" width="13.6" height="9.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.2" />
+                                <path d="M6.6 5.9v4.2L10.2 8Z" fill="currentColor" />
+                              </svg>
+                            )}
+                            {w.label ?? wayLabel(w.kind)}
+                            <span class="ilm-go__arr" aria-hidden="true">
+                              ↗
+                            </span>
+                          </a>
+                          {w.size && <span class="ilm-go__n">{w.size}</span>}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {s.pic && (
+              <a class="ilm-back" href="#contents">
+                Contents ↑
+              </a>
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<section class="ilm-where" aria-labelledby="ilm-where-h">
+  <div class="ilm-wrap">
+    <div class="ilm-where__hd">
+      <h2 id="ilm-where-h">Where the recordings are</h2>
+      <p>Every recording on this page is kept on one of these channels.</p>
+    </div>
+    <ul class="ilm-chs">
+      {
+        channels.map((c) => (
+          <li>
+            <a class="ilm-ch" href={c.href} target="_blank" rel="noopener">
+              <span class="ilm-ch__k">{c.k}</span>
+              <span class="ilm-ch__name" lang={c.ar ? 'ar' : undefined}>
+                {c.name}
+              </span>
+              <span class="ilm-ch__go">{c.go} ↗</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { nav, showNav } from '../scripts/nav';
+
+  nav();
+  showNav();
+</script>
+
+<style>
+  /* Black behind the page too, so a phone pulled past either end shows the night, as on the lectures. */
+  :global(html.ilm-night) {
+    background: var(--night);
+  }
+
+  .ilm-wrap {
+    width: min(100% - 2 * clamp(1.1rem, 4vw, 4rem), 1320px);
+    margin-inline: auto;
+  }
+
+  .ilm-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* ---------- the contents, at night ---------- */
+  .ilm-toc {
+    padding: calc(var(--nav-h) + clamp(1.5rem, 3.5vw, 3rem)) 0 clamp(2.8rem, 5.5vw, 4.5rem);
+    background: var(--night);
+    color: var(--night-ink);
+  }
+
+  .ilm-toc :focus-visible {
+    outline-color: var(--gold-line);
+  }
+
+  .ilm-run {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .ilm-run::before,
+  .ilm-run::after {
+    content: '';
+    flex: 1;
+    max-width: 16rem;
+    height: 1px;
+    background: linear-gradient(to left, rgb(217 180 90 / 0.55), transparent);
+  }
+
+  .ilm-run::after {
+    background: linear-gradient(to right, rgb(217 180 90 / 0.55), transparent);
+  }
+
+  .ilm-lead {
+    max-width: 44rem;
+    margin: clamp(1.4rem, 2.5vw, 2.2rem) auto 0;
+  }
+
+  .ilm-lead li {
+    animation: ilm-line-in 0.7s var(--ease-out) both;
+  }
+
+  .ilm-lead a {
+    display: grid;
+    grid-template-columns: auto minmax(1.5rem, 1fr) auto;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.5rem 0;
+  }
+
+  .ilm-lead__en {
+    font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: var(--night-ink);
+    transition: color 0.2s;
+  }
+
+  .ilm-lead__dots {
+    align-self: end;
+    height: 0.55em;
+    margin-bottom: 0.35em;
+    background: radial-gradient(circle, rgb(217 180 90 / 0.55) 1px, transparent 1.4px) 0 50% / 9px 4px repeat-x;
+  }
+
+  .ilm-lead__ar {
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--gold-line);
+  }
+
+  .ilm-lead a:hover .ilm-lead__en {
+    color: var(--gold-line);
+  }
+
+  /* ---------- the spreads, on paper ---------- */
+  .ilm-paper {
+    padding: clamp(3rem, 6vw, 5.5rem) 0 clamp(4rem, 8vw, 7rem);
+    background: var(--paper);
+  }
+
+  .ilm-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    background: #fffdf8;
+    border: 1px solid rgb(201 149 47 / 0.45);
+    border-radius: 6px;
+    /* clip, not hidden: hidden would make the spread a scroller and stop the picture holding still. */
+    overflow: clip;
+    scroll-margin-top: calc(var(--nav-h) + 1rem);
+    box-shadow: 0 1px 0 rgb(201 149 47 / 0.2);
+  }
+
+  .ilm-spread + .ilm-spread {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /* Every picture the size the short spreads had: a 4:3 panel at the top of its side (about 31rem
+     tall at 1440), held in view while a long page of texts goes by. */
+  .ilm-spread__pic {
+    position: sticky;
+    top: calc(var(--nav-h) + 1rem);
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    overflow: hidden;
+    background: #3a2a1c;
+  }
+
+  .ilm-spread__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--fx, 50%) 28%;
+    transform: scale(var(--zs, 1));
+    transform-origin: var(--ox, 50%) 12%;
+  }
+
+  .ilm-spread__page {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.8rem, 3.5vw, 3.2rem);
+    border-left: 1px solid rgb(201 149 47 / 0.35);
+  }
+
+  .ilm-spread--flip .ilm-spread__side {
+    order: 2;
+  }
+
+  .ilm-spread--flip .ilm-spread__page {
+    border-left: 0;
+    border-right: 1px solid rgb(201 149 47 / 0.35);
+  }
+
+  .ilm-spread--one {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ilm-spread--one .ilm-spread__page {
+    border: 0;
+  }
+
+  .ilm-spread__h {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .ilm-texts {
+    display: grid;
+    margin-top: 1.2rem;
+    border-top: 1px solid rgb(201 149 47 / 0.55);
+  }
+
+  .ilm-text {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--nav-h) + 1rem);
+  }
+
+  .ilm-text__ar {
+    font-size: clamp(1.35rem, 1.9vw, 1.6rem);
+    font-weight: 400;
+    line-height: 1.55;
+    text-align: right;
+  }
+
+  .ilm-text__en {
+    font-size: 1.08rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  .ilm-text__m {
+    margin-top: 0.1rem;
+    font-size: 0.96rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .ilm-text__go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.6rem;
+    margin-top: 0.7rem;
+  }
+
+  .ilm-go {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .ilm-go__a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .ilm-go__a svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
+    align-self: center;
+  }
+
+  .ilm-go__arr {
+    font-size: 0.8125rem;
+    opacity: 0.7;
+  }
+
+  .ilm-go__a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .ilm-go__n {
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ilm-back {
+    align-self: flex-end;
+    margin-top: auto;
+    padding-top: 1.4rem;
+    font-size: 0.875rem;
+    color: var(--accent);
+  }
+
+  .ilm-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @supports (animation-timeline: view()) {
+    .ilm-spread {
+      animation: ilm-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+
+  /* ---------- where the recordings are, at night ---------- */
+  .ilm-where {
+    padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 4.5rem);
+    background: var(--night);
+    color: var(--night-ink);
+  }
+
+  .ilm-where :focus-visible {
+    outline-color: var(--gold-line);
+  }
+
+  .ilm-where__hd {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .ilm-where__hd h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .ilm-where__hd p {
+    max-width: 26rem;
+    color: var(--night-ink-3);
+  }
+
+  .ilm-chs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid rgb(217 180 90 / 0.4);
+  }
+
+  .ilm-chs > li {
+    display: grid;
+  }
+
+  .ilm-ch {
+    display: grid;
+    align-content: start;
+    gap: 0.55rem;
+    padding: 1.5rem 1.4rem 1.6rem 0;
+    border-bottom: 1px solid rgb(246 239 226 / 0.12);
+    transition: background-color 0.25s;
+  }
+
+  .ilm-chs > li + li .ilm-ch {
+    padding-left: 1.4rem;
+    border-left: 1px solid rgb(246 239 226 / 0.12);
+  }
+
+  .ilm-ch:hover {
+    background: rgb(246 239 226 / 0.035);
+  }
+
+  .ilm-ch__k {
+    font-size: 0.8125rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-line);
+  }
+
+  .ilm-ch__name {
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  .ilm-ch__name[lang='ar'] {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.55;
+    text-align: left;
+  }
+
+  .ilm-ch__go {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--gold-line);
+  }
+
+  @keyframes ilm-line-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes ilm-rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+
+  /* ---------- narrower screens ---------- */
+  @media (max-width: 1100px) {
+    .ilm-chs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ilm-chs > li:nth-child(3) .ilm-ch {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* Phones and tablets: each spread stacks, its texts and then the picture, 4:3. */
+  @media (max-width: 860px) {
+    .ilm-spread {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ilm-spread__side,
+    .ilm-spread--flip .ilm-spread__side {
+      order: 2;
+    }
+
+    .ilm-spread__pic {
+      position: static;
+    }
+
+    .ilm-spread__page,
+    .ilm-spread--flip .ilm-spread__page {
+      border: 0;
+      border-bottom: 1px solid rgb(201 149 47 / 0.35);
+    }
+
+    .ilm-spread--one .ilm-spread__page {
+      border: 0;
+    }
+
+    .ilm-back {
+      align-self: flex-start;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .ilm-lead a {
+      gap: 0.5rem;
+      padding: 0.42rem 0;
+    }
+
+    .ilm-lead__en {
+      font-size: 1.02rem;
+    }
+
+    .ilm-lead__ar {
+      font-size: 0.98rem;
+    }
+
+    .ilm-spread__page {
+      padding: 1.4rem 1.1rem 1.2rem;
+    }
+
+    .ilm-spread__h {
+      font-size: 1.8rem;
+    }
+
+    .ilm-text__ar {
+      font-size: 1.3rem;
+    }
+
+    .ilm-where__hd {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+
+    .ilm-chs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ilm-ch,
+    .ilm-chs > li + li .ilm-ch {
+      padding: 1.2rem 0;
+      border-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ilm-lead li,
+    .ilm-spread {
+      animation: none;
+    }
+
+    .ilm-lead a,
+    .ilm-lead__en,
+    .ilm-ch {
+      transition: none;
+    }
+  }
+</style>
