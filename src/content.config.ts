@@ -48,7 +48,10 @@ const articles = defineCollection({
     language: z.enum(['en', 'ar', 'so']).default('en'),
     author: z.string(),
     summary: z.string(),
-    cover: z.object({ image: z.string().nullable().default(null), alt: z.string().default('') }).default({ image: null, alt: '' }),
+    /* The editor's "Picture" tick and, when ticked, the file and its description. */
+    cover: z
+      .object({ discriminant: z.boolean(), value: z.object({ src: z.string().nullable(), alt: z.string() }).nullish() })
+      .default({ discriminant: false }),
   }),
 });
 

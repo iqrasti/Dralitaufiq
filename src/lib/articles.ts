@@ -36,3 +36,9 @@ export function minutes(body: string | undefined): number {
   const words = (body ?? '').replace(/[#*_>`\[\]()!-]/g, ' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }
+
+/** The cover picture and its description, or none: what the editor's "Picture" tick and fields hold. */
+export function coverOf(a: Article): { image: string; alt: string } | null {
+  const { discriminant, value } = a.data.cover;
+  return discriminant && value?.src ? { image: value.src, alt: value.alt } : null;
+}

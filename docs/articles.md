@@ -9,7 +9,7 @@ itself stays static.
 1. Open `/keystatic` and sign in with GitHub.
 2. Articles, then Add. Fill in the title, date, language, a one or two sentence summary, and write the text.
    A picture is optional; keep it under 500 KB.
-3. Tick **Published** and press Create (or Save). Without the tick the article is saved but not shown.
+3. Tick **Publish on the website** and press Create (or Save). Without the tick the article is saved but not shown.
 
 An article dated in the future appears at the first rebuild after that date.
 Arabic articles are set right to left. The article page, the list at `/articles` and the sitemap
