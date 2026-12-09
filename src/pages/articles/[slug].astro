@@ -6,7 +6,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
-import { publishedArticles, articleHref, dateLine, minutes, LANGUAGES } from '../../lib/articles';
+import { publishedArticles, articleHref, dateLine, minutes, coverOf, LANGUAGES } from '../../lib/articles';
 import { personRef } from '../../lib/schema';
 
 export async function getStaticPaths() {
@@ -18,7 +18,8 @@ const d = article.data;
 const l = LANGUAGES[d.language];
 const { Content } = await render(article);
 const url = new URL(articleHref(article), Astro.site).href;
-const image = d.cover.image ? new URL(d.cover.image, Astro.site).href : undefined;
+const cover = coverOf(article);
+const image = cover ? new URL(cover.image, Astro.site).href : undefined;
 const title = `${d.title} · Ali Mohamed Salah`;
 
 const ld = {
@@ -43,7 +44,7 @@ const crumbs = {
 };
 ---
 
-<Base title={title.length <= 70 ? title : d.title} description={d.summary} image={image} imageAlt={d.cover.alt || undefined} type="article">
+<Base title={title.length <= 70 ? title : d.title} description={d.summary} image={image} imageAlt={cover?.alt} type="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(crumbs)} />
   <Nav page="inner" current="articles" />
@@ -55,9 +56,9 @@ const crumbs = {
         {d.author} · <time datetime={d.date.toISOString().slice(0, 10)}>{dateLine(d.date)}</time> · {minutes(article.body)} min read
       </p>
       {
-        d.cover.image && (
+        cover && (
           <figure class="art__fig">
-            <img src={d.cover.image} alt={d.cover.alt} decoding="async" fetchpriority="high" />
+            <img src={cover.image} alt={cover.alt} decoding="async" fetchpriority="high" />
           </figure>
         )
       }
@@ -127,7 +128,8 @@ const crumbs = {
     font-size: 1.35rem;
     line-height: 2;
   }
-  .art__text > * + * {
+  /* Markdoc wraps the text in one <article>; the spacing is between its children. */
+  .art__text article > * + * {
     margin-top: 1.1em;
   }
   .art__text h2,
