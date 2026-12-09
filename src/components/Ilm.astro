@@ -7,8 +7,9 @@
  * Arabic. Then on paper one two-page spread per science, a picture of him on one side and its texts
  * on the other, the sides swapping each time. Each text gives its Arabic title, the title
  * transliterated, a few words on what it means, and where to hear it with how much is there. On
- * wide screens every picture is the same 4:3 panel, held at the top of a long page of texts; on
- * phones each spread stacks, texts first. A night band closes it with the channels.
+ * wide screens every picture is at least a 4:3 panel: on the first three, long spreads it is held in
+ * view while the texts go by; on the rest it stands still and fills its side. On phones each spread
+ * stacks, texts first. A night band closes it with the channels.
  */
 import { SCIENCES, QA, TG, YT, wayLabel, type Pic, type Text } from '../lib/ilm';
 
@@ -19,6 +20,11 @@ const pic = (p: Pic) => ({
   sizes: `(max-width: 860px) calc((100vw - 2.2rem) * ${((4 / 3) * p.zs).toFixed(2)}), ${Math.round((660 * 4 * p.zs) / 3)}px`,
   style: `--fx: ${p.fx}%; --ox: ${p.ox}%; --zs: ${p.zs}`,
 });
+
+/* The first spreads hold three or four texts: their picture stays in view while the texts go by.
+   The rest are about the picture's height, where a moving picture looks like lag: it stands still
+   and fills its side. */
+const HELD = 3;
 
 const contents = [...SCIENCES.map((s) => ({ id: s.id, en: s.en, ar: s.ar })), { id: 'also', en: 'Also', ar: QA.ar }];
 const channels = [
@@ -55,7 +61,7 @@ const channels = [
     {
       [...SCIENCES, { id: 'also', en: 'Also', ar: QA.ar, pic: undefined, texts: [QA] }].map((s, i) => (
         <section
-          class:list={['ilm-spread', { 'ilm-spread--flip': i % 2 === 1, 'ilm-spread--one': !s.pic }]}
+          class:list={['ilm-spread', { 'ilm-spread--flip': i % 2 === 1, 'ilm-spread--one': !s.pic, 'ilm-spread--fill': i >= HELD }]}
           id={s.id}
           aria-labelledby={`${s.id}-h`}
         >
@@ -276,7 +282,7 @@ const channels = [
   }
 
   /* Every picture the size the short spreads had: a 4:3 panel at the top of its side (about 31rem
-     tall at 1440), held in view while a long page of texts goes by. */
+     tall at 1440). On the long spreads it is held in view while the texts go by. */
   .ilm-spread__pic {
     position: sticky;
     top: calc(var(--nav-h) + 1rem);
@@ -284,6 +290,19 @@ const channels = [
     margin: 0;
     overflow: hidden;
     background: #3a2a1c;
+  }
+
+  /* The short spreads: the picture stands still and fills its whole side, never less than 4:3. */
+  .ilm-spread--fill .ilm-spread__side {
+    container-type: inline-size;
+  }
+
+  .ilm-spread--fill .ilm-spread__pic {
+    position: relative;
+    top: auto;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 75cqw;
   }
 
   .ilm-spread__pic img {
@@ -548,8 +567,12 @@ const channels = [
       order: 2;
     }
 
-    .ilm-spread__pic {
+    .ilm-spread__pic,
+    .ilm-spread--fill .ilm-spread__pic {
       position: static;
+      aspect-ratio: 4 / 3;
+      height: auto;
+      min-height: 0;
     }
 
     .ilm-spread__page,
