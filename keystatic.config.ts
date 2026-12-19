@@ -28,7 +28,7 @@ const mark = () =>
     style: {
       display: 'block',
       height: 24,
-      width: 69,
+      width: 86,
       background: 'linear-gradient(180deg, #f7e08c 0%, #e6bd4f 45%, #c9952f 100%)',
       WebkitMaskImage: 'url(/brand/calligraphy-name.png)',
       maskImage: 'url(/brand/calligraphy-name.png)',
